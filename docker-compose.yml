@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.figlet.rule=Host(`example.com`) || Host(`www.example.com`)
+      - traefik.http.routers.figlet.entrypoints=websecure
+      - traefik.http.routers.figlet.tls=true
+      - traefik.http.routers.poppita.tls.certresolver=letsencrypt
+      - traefik.http.services.figlet.loadbalancer.server.port=3000
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  proxy:
+    external: true
