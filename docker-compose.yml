@@ -4,6 +4,11 @@ services:
     restart: unless-stopped
     networks:
       - proxy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
