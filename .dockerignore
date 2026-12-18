@@ -1,2 +1,20 @@
 node_modules
 .git
+.github
+.cursor
+coverage
+dist
+out
+*.log
+
+# Never bake secrets or local overrides into the image
+.env
+.env.*
+
+# Build/tooling files not needed at runtime (tsconfig is kept: Bun reads it for path aliases)
+Dockerfile
+docker-compose.yml
+.dockerignore
+.gitignore
+biome.json
+*.md

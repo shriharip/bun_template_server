@@ -1,32 +1,27 @@
 services:
   web:
     build: .
+    image: bun-template-server
     restart: unless-stopped
     networks:
       - proxy
     environment:
       PORT: 3000
       NODE_ENV: production
-    ports:
-      - "3000:3000"
+    # Traffic reaches the container through Traefik, so no host port is published.
+    # For local access without Traefik, uncomment (loopback only):
+    # ports:
+    #   - "127.0.0.1:3000:3000"
+    expose:
+      - "3000"
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
-      - traefik.http.routers.figlet.rule=Host(`example.com`) || Host(`www.example.com`)
+      - traefik.http.routers.figlet.rule=Host(`${APP_HOST:-example.com}`) || Host(`${WWW_HOST:-www.example.com}`)
       - traefik.http.routers.figlet.entrypoints=websecure
       - traefik.http.routers.figlet.tls=true
-      - traefik.http.routers.poppita.tls.certresolver=letsencrypt
+      - traefik.http.routers.figlet.tls.certresolver=${CERT_RESOLVER:-letsencrypt}
       - traefik.http.services.figlet.loadbalancer.server.port=3000
-    healthcheck:
-      test:
-        - CMD
-        - bun
-        - -e
-        - "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
 
 networks:
   proxy:
